@@ -13,7 +13,7 @@ export function topBar({ l, open, setOpen, page, go, small, update }) {
       open && h('nav', { class: 'drop', 'aria-label': t.screens },
         PAGES.map(p => h('button', { key: p, type: 'button', class: 'nav', 'aria-current': page === p ? 'page' : undefined, onclick: () => go(p) }, h('img', { src: PAGE_ICON[p], alt: '' }), t['n' + cap(p)])),
         h('div', { class: 'langs', role: 'group', 'aria-label': 'Language' }, lang(L.isEn, 'EN', 'en', L.toEn), lang(L.isTh, 'ไทย', 'th', L.toTh)))),
-    update && h('button', { type: 'button', class: 'up-btn', onclick: () => wesley.win('update') }, t.updates.ready),
+    update && h('button', { type: 'button', class: 'up-btn', onclick: () => wesley.win('update') }, t.updates[update]),
     h('div', { class: 'wins' }, tile(t.min, 'min', '#ffe8a3', '#22344f', 'M10 15H20'), tile(small ? t.big : t.max, 'max', '#cfe6f2', '#22344f', 'M10 13H17V20H10ZM13 10H20V17'), tile(t.close, 'close', '#ffd3da', '#a3202a', 'M11 11L19 19M19 11L11 19')));
 }
 // Clicking anywhere else, or Escape, tucks the menu away again.

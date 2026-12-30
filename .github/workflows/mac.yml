@@ -1,0 +1,86 @@
+# Builds the Mac app on GitHub's own Macs, tries it on both kinds of Mac, then puts it on the
+# "mac-trial" pre-release for testing. To put it on a real release, run this by hand from the
+# Actions tab and type that release's tag, such as v1.0.1.
+name: Mac app
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tag of the release to add the Mac app to (leave empty for a trial)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: mac
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            dist/*-mac.dmg
+            dist/latest-mac.yml
+          if-no-files-found: error
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm install --no-save playwright-core@1.66.1
+      - uses: actions/download-artifact@v4
+        with: { name: mac, path: got }
+      - name: Install it like a person would
+        run: |
+          hdiutil attach got/*.dmg -mountpoint /tmp/wesley -nobrowse
+          ditto "/tmp/wesley/Wesley Donut Forget.app" "/Applications/Wesley Donut Forget.app"
+          hdiutil detach /tmp/wesley
+      - name: Try the installed app
+        run: node check/mac.js "/Applications/Wesley Donut Forget.app"
+      - name: Click through everything
+        if: always()
+        run: node check/app.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: check/out/*.png
+  share:
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.release }}
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Put it on the trial pre-release
+        if: env.TAG == ''
+        run: |
+          gh release view mac-trial >/dev/null 2>&1 || gh release create mac-trial --prerelease --latest=false --target "$GITHUB_SHA" --title "Mac trial" --notes "A test version of Wesley Donut Forget for Mac. Windows users: please use the normal release."
+          for d in pictures-*; do (cd "$d" && zip -q "../$d.zip" *.png); done
+          gh release upload mac-trial mac/* pictures-*.zip --clobber
+      - name: Put it on the release
+        if: env.TAG != ''
+        run: gh release upload "$TAG" mac/* --clobber

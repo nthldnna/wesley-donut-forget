@@ -83,16 +83,17 @@ function pomodoroVals(t, l) {
   };
 }
 function settingsVals(t) {
+  const label = k => (info.mac && t.swMac[k]) || t.sw[k]; // a Mac has its own words for some
   const s = S.settings, keys = ['pet', 'roam', 'onTop', 'widget', 'timer', 'remind', 'call'];
-  return { title: t.settings, petPose: img(s.pet ? 'starry' : 'sleepy'), petOff: !s.pet, moveBg: s.pet ? '#b3222c' : '#6b7a8f', nextSpot: () => wesley.win('nextSpot'), birthday: s.birthday, onBirthday: e => act({ type: 'setting', key: 'birthday', value: e.target.value }), showData: () => wesley.win('data'), quit: () => wesley.win('quit'), version: info.version, canUpdate: info.update.state !== 'off', upText: t.updates[info.update.state] || t.updates.idle, upNote: info.update.state === 'ready' ? t.updates.waiting(info.update.version) : '', upBusy: ['checking', 'loading'].includes(info.update.state), upBg: info.update.state === 'ready' ? '#ffe27a' : '#ffffff', update: () => wesley.win('update'),
-    switches: [...keys.map(k => sw(s[k], ...t.sw[k], flip(k))), ...(info.canAutostart ? [sw(info.autostart, ...t.sw.autostart, () => wesley.win('autostart', !info.autostart))] : [])] };
+  return { title: t.settings, petPose: img(s.pet ? 'starry' : 'sleepy'), petOff: !s.pet, moveBg: s.pet ? '#b3222c' : '#6b7a8f', nextSpot: () => wesley.win('nextSpot'), birthday: s.birthday, onBirthday: e => act({ type: 'setting', key: 'birthday', value: e.target.value }), showData: () => wesley.win('data'), feedback: () => wesley.win('feedback'), quit: () => wesley.win('quit'), version: info.version, canUpdate: info.update.state !== 'off', upText: t.updates[info.update.state] || t.updates.idle, upNote: info.update.state === 'ready' ? t.updates.waiting(info.update.version) : info.update.state === 'newer' ? t.updates.out(info.update.version) : '', upBusy: ['checking', 'loading'].includes(info.update.state), upBg: ['ready', 'newer'].includes(info.update.state) ? '#ffe27a' : '#ffffff', update: () => wesley.win('update'),
+    switches: [...keys.map(k => sw(s[k], ...label(k), flip(k))), ...(info.canAutostart ? [sw(info.autostart, ...label('autostart'), () => wesley.win('autostart', !info.autostart))] : [])] };
 }
 const vals = { today: todayVals, pomodoro: pomodoroVals, settings: settingsVals };
 function go(p) { set({ page: p, menu: false }); document.querySelector('.page').scrollTop = 0; }
 function paint() {
   const l = S.lang, t = TXT[l]; document.documentElement.lang = l;
   render(h('div', { class: 'shell' },
-    topBar({ l, open: ui.menu, setOpen: menu => set({ menu }), page: ui.page, go, update: info.update.state === 'ready' }),
+    topBar({ l, open: ui.menu, setOpen: menu => set({ menu }), page: ui.page, go, update: ['ready', 'newer'].includes(info.update.state) && info.update.state }),
     h('div', { class: 'page', key: ui.page }, views[ui.page]({ t, ...vals[ui.page](t, l) }))), root);
 }
 

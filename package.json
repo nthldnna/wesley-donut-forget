@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never"
   },
   "build": {
     "appId": "app.wesley.todo",
@@ -33,6 +34,36 @@
       "createDesktopShortcut": false,
       "include": "build/installer.nsh",
       "uninstallerSidebar": "build/installer/uninstall.bmp"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Wesley-Donut-Forget-${version}-mac.${ext}"
+    },
+    "dmg": {
+      "title": "Wesley Donut Forget",
+      "background": "build/dmg.png",
+      "window": {
+        "width": 560,
+        "height": 400
+      },
+      "iconSize": 110,
+      "contents": [
+        {
+          "x": 140,
+          "y": 235,
+          "type": "file"
+        },
+        {
+          "x": 420,
+          "y": 235,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     },
     "directories": {
       "output": "dist"

@@ -3,13 +3,15 @@ const fs = require('fs'), path = require('path'), { pathToFileURL } = require('u
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
-app.setAppUserModelId(app.isPackaged ? 'app.wesley.todo' : 'app.wesley.todo.dev'); // a test run must not share the real app's name and icon on the taskbar
+const MAC = process.platform === 'darwin';
+if (!MAC) app.setAppUserModelId(app.isPackaged ? 'app.wesley.todo' : 'app.wesley.todo.dev'); // a test run must not share the real app's name and icon on the taskbar
 
 const APP = path.join(__dirname, 'app'), FILE = path.join(app.getPath('userData'), 'wesley.json'), BACKUP = path.join(app.getPath('userData'), 'wesley.backup.json');
 const TXT = {
-  en: { open: 'Open my list', pomo: 'Pomodoro', pet: 'Wesley on the desktop', widget: 'Today list on the desktop', timer: 'Pomodoro timer on the desktop', quit: 'Quit', update: 'Restart to update', up: 'Focus round done!', upBody: 'You earned a donut. Time for a break.', back: 'Break is over', backBody: 'Ready for the next round?', due: "It's time!", tip: 'Wesley Donut Forget' },
-  th: { open: 'เปิดรายการของฉัน', pomo: 'โพโมโดโร', pet: 'เวสลีย์บนเดสก์ท็อป', widget: 'รายการวันนี้บนเดสก์ท็อป', timer: 'ตัวจับเวลาบนเดสก์ท็อป', quit: 'ออกจากแอป', update: 'เริ่มใหม่เพื่ออัปเดต', up: 'โฟกัสครบรอบแล้ว', upBody: 'ได้โดนัทหนึ่งชิ้น พักกันเถอะ', back: 'พักเสร็จแล้ว', backBody: 'พร้อมรอบต่อไปไหม', due: 'ได้เวลาแล้ว', tip: 'เวสลีย์ช่วยจำ' }
+  en: { open: 'Open my list', pomo: 'Pomodoro', pet: 'Wesley on the desktop', widget: 'Today list on the desktop', timer: 'Pomodoro timer on the desktop', quit: 'Quit', update: 'Restart to update', newer: 'Get the new version', up: 'Focus round done!', upBody: 'You earned a donut. Time for a break.', back: 'Break is over', backBody: 'Ready for the next round?', due: "It's time!", tip: 'Wesley Donut Forget' },
+  th: { open: 'เปิดรายการของฉัน', pomo: 'โพโมโดโร', pet: 'เวสลีย์บนเดสก์ท็อป', widget: 'รายการวันนี้บนเดสก์ท็อป', timer: 'ตัวจับเวลาบนเดสก์ท็อป', quit: 'ออกจากแอป', update: 'เริ่มใหม่เพื่ออัปเดต', newer: 'โหลดเวอร์ชันใหม่', up: 'โฟกัสครบรอบแล้ว', upBody: 'ได้โดนัทหนึ่งชิ้น พักกันเถอะ', back: 'พักเสร็จแล้ว', backBody: 'พร้อมรอบต่อไปไหม', due: 'ได้เวลาแล้ว', tip: 'เวสลีย์ช่วยจำ' }
 };
+const FEEDBACK = 'https://williamest.vercel.app/app/wesley-donut-forget/feedback', PAGE = 'https://williamest.vercel.app/app/wesley-donut-forget'; // open in the person's own browser
 const cards = {}; // widget (today's list) and timer (pomodoro)
 let S, win, pet, tray, quitting = false, saveTimer, lastDue = Date.now();
 const live = w => w && !w.isDestroyed(), shown = w => live(w) && w.isVisible() && !w.isMinimized();
@@ -43,8 +45,8 @@ function notify(title, body, page) {
 // ---------- windows ----------
 const web = { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false };
 // Every window that sits on the taskbar shows the app's own icon there, grouped as one app.
-const ICON = path.join(APP, 'img/icon.ico');
-function onTaskbar(w) { if (app.isPackaged) w.setAppDetails({ appId: 'app.wesley.todo', appIconPath: process.execPath, appIconIndex: 0, relaunchCommand: '"' + process.execPath + '"', relaunchDisplayName: 'Wesley Donut Forget' }); }
+const ICON = MAC ? undefined : path.join(APP, 'img/icon.ico'); // a Mac takes it from the app itself
+function onTaskbar(w) { if (!MAC && app.isPackaged) w.setAppDetails({ appId: 'app.wesley.todo', appIconPath: process.execPath, appIconIndex: 0, relaunchCommand: '"' + process.execPath + '"', relaunchDisplayName: 'Wesley Donut Forget' }); }
 function guard(w) { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault()); }
 const visible = b => b && Number.isFinite(b.x) && Number.isFinite(b.y) && screen.getAllDisplays().some(({ workArea: a }) => b.x + 80 > a.x && b.x + 60 < a.x + a.width && b.y + 40 > a.y && b.y + 40 < a.y + a.height);
 
@@ -88,7 +90,7 @@ function showPet() {
   if (live(pet)) return;
   spot = S.turns.spot % 4 || 0; custom = visible(S.places.pet) ? S.places.pet : null;
   pet = new BrowserWindow({ ...Core.WIN, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false, fullscreenable: false, hasShadow: false, skipTaskbar: true, show: false, focusable: true, title: 'Wesley', webPreferences: web });
-  guard(pet); pet.setIgnoreMouseEvents(true, { forward: true }); pet.loadURL('app://wesley/pet.html');
+  guard(pet); if (MAC) pet.setVisibleOnAllWorkspaces(true, { skipTransformProcessType: true }); pet.setIgnoreMouseEvents(true, { forward: true }); pet.loadURL('app://wesley/pet.html');
 }
 // The two little cards: today's list, and the pomodoro timer, which sits under the list until it is dragged.
 const CARD = 252;
@@ -118,27 +120,29 @@ function applySettings(was) {
 function drawTray() {
   if (!tray) return; const t = TXT[S.lang], flip = key => ({ label: t[key], type: 'checkbox', checked: S.settings[key], click: () => act({ type: 'setting', key, value: !S.settings[key] }) });
   tray.setToolTip(t.tip);
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: t.open, click: () => openMain('today') }, { label: t.pomo, click: () => openMain('pomodoro') }, { type: 'separator' }, flip('pet'), flip('widget'), flip('timer'), { type: 'separator' }, ...(update.state === 'ready' ? [{ label: t.update, click: installUpdate }] : []), { label: t.quit, click: () => app.quit() }]));
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: t.open, click: () => openMain('today') }, { label: t.pomo, click: () => openMain('pomodoro') }, { type: 'separator' }, flip('pet'), flip('widget'), flip('timer'), { type: 'separator' }, ...(update.state === 'ready' ? [{ label: t.update, click: installUpdate }] : update.state === 'newer' ? [{ label: t.newer, click: () => shell.openExternal(PAGE) }] : []), { label: t.quit, click: () => app.quit() }]));
 }
-const login = () => ({ canAutostart: app.isPackaged, autostart: app.isPackaged && app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin, version: app.getVersion(), update });
+const ARGS = MAC ? {} : { args: ['--hidden'] }; // a Mac says by itself that it opened the app at login
+const login = () => ({ mac: MAC, canAutostart: app.isPackaged, autostart: app.isPackaged && app.getLoginItemSettings(ARGS).openAtLogin, version: app.getVersion(), update });
 
 // ---------- updates ----------
 // New versions come from the releases page named in package.json (build.publish). They download quietly;
 // the person picks when to restart, and a waiting update also goes in the next time the app is quit.
-// state: off (a build with nowhere to look) | idle | checking | latest | loading | ready | failed
+// A Mac only lets apps with a paid Apple certificate replace themselves, so there it says a new version is out and opens the download page.
+// state: off (a build with nowhere to look) | idle | checking | latest | loading | ready | newer (Mac) | failed
 let update = { state: 'off', version: '' }, updater = null, asked = false;
 function setUpdate(state, version = update.version) { update = { state, version }; send('info', login()); drawTray(); }
 function startUpdates() {
   if (!app.isPackaged || !fs.existsSync(path.join(process.resourcesPath, 'app-update.yml'))) return;
-  updater = require('electron-updater').autoUpdater; updater.logger = null; update = { state: 'idle', version: '' };
-  updater.on('update-available', i => setUpdate('loading', i.version));
+  updater = require('electron-updater').autoUpdater; updater.logger = null; if (MAC) updater.autoDownload = updater.autoInstallOnAppQuit = false; update = { state: 'idle', version: '' };
+  updater.on('update-available', i => setUpdate(MAC ? 'newer' : 'loading', i.version));
   updater.on('update-not-available', () => setUpdate(asked ? 'latest' : 'idle'));
   updater.on('update-downloaded', i => setUpdate('ready', i.version));
   updater.on('error', () => setUpdate(asked ? 'failed' : 'idle')); // no internet is nothing to bother anyone about, unless they asked
   setTimeout(() => checkUpdate(false), 10000); setInterval(() => checkUpdate(false), 4 * 3600000);
 }
 function checkUpdate(byHand) {
-  if (!updater || ['checking', 'loading', 'ready'].includes(update.state)) return;
+  if (!updater || ['checking', 'loading', 'ready', 'newer'].includes(update.state)) return;
   asked = byHand; setUpdate('checking'); updater.checkForUpdates().then(r => r && r.downloadPromise).catch(() => {}); // told through 'error' above
 }
 function installUpdate() { if (update.state === 'ready') updater.quitAndInstall(false, true); }
@@ -152,10 +156,11 @@ ipcMain.on('win', (e, what, x) => {
   const n = who(e); if (!n) return;
   if (what === 'open') openMain(['today', 'pomodoro', 'settings'].includes(x) ? x : 'today');
   else if (what === 'quit') app.quit();
-  else if (what === 'update') update.state === 'ready' ? installUpdate() : checkUpdate(true);
+  else if (what === 'update') update.state === 'ready' ? installUpdate() : update.state === 'newer' ? shell.openExternal(PAGE) : checkUpdate(true);
   else if (what === 'nextSpot') { if (live(pet)) nextSpot(); }
+  else if (what === 'feedback') shell.openExternal(FEEDBACK);
   else if (what === 'data') shell.showItemInFolder(FILE);
-  else if (what === 'autostart' && app.isPackaged) { app.setLoginItemSettings({ openAtLogin: !!x, args: ['--hidden'] }); send('info', login()); }
+  else if (what === 'autostart' && app.isPackaged) { app.setLoginItemSettings({ openAtLogin: !!x, ...ARGS }); send('info', login()); }
   else if (n === 'app') { if (what === 'close') win.close(); if (what === 'min') win.minimize(); if (what === 'max') win.isMaximized() ? win.unmaximize() : win.maximize(); }
   else if (cards[n]) { if (what === 'height' && x > 60 && x < 900) fit(cards[n], x); if (what === 'min') cards[n].minimize(); if (what === 'max') openMain(n === 'widget' ? 'today' : 'pomodoro'); if (what === 'close') putAway(n); }
   else if (n === 'pet') {
@@ -168,6 +173,7 @@ ipcMain.on('win', (e, what, x) => {
 });
 
 app.on('second-instance', () => openMain('today'));
+app.on('activate', () => { if (live(win)) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } else if (S) openMain(); }); // Mac: his picture in the Dock
 app.on('window-all-closed', () => {}); // he lives in the tray
 app.on('before-quit', () => { quitting = true; if (S) saveNow(); });
 app.whenReady().then(() => {
@@ -176,10 +182,11 @@ app.whenReady().then(() => {
     if (u.host !== 'wesley' || !f.startsWith(APP + path.sep)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(f).toString());
   });
-  if (app.isPackaged) { Moved.bringList(app.getPath('appData'), app.getPath('userData')); Moved.bringAutostart(app); }
+  if (!MAC && app.isPackaged) { Moved.bringList(app.getPath('appData'), app.getPath('userData')); Moved.bringAutostart(app); }
   load();
-  tray = new Tray(nativeImage.createFromPath(path.join(APP, 'img/tray.png'))); tray.on('click', () => openMain('today'));
-  if (!process.argv.includes('--hidden')) openMain('today');
+  if (MAC) Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])); // copy, paste and quit keys need it
+  tray = new Tray(nativeImage.createFromPath(path.join(APP, MAC ? 'img/menubar.png' : 'img/tray.png'))); if (!MAC) tray.on('click', () => openMain('today')); // on a Mac a click opens his menu
+  if (!(MAC ? app.getLoginItemSettings().wasOpenedAtLogin : process.argv.includes('--hidden'))) openMain('today');
   startUpdates();
   applySettings();
   setInterval(() => act({ type: 'tick' }), 500);
