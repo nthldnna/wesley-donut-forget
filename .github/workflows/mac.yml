@@ -18,7 +18,7 @@ concurrency:
   group: mac
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel # makes the same file for both kinds of Mac, and is easier to get than an Apple chip one
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
