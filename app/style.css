@@ -1,0 +1,44 @@
+html,body{margin:0;height:100%;overflow:hidden}
+body{color:#22344f;font:400 13px/1.35 Anuphan,'Leelawadee UI',sans-serif}
+img,svg{-webkit-user-drag:none;user-select:none}
+[hidden]{display:none!important}
+
+a{color:#22344f}a:hover{color:#b3222c}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2f62a0;outline-offset:2px}
+@keyframes breathe{50%{transform:scale(1.025,.98)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes jump{0%,100%{transform:none}18%{transform:scale(1.1,.86)}48%{transform:translateY(-18px) scale(.95,1.05)}80%{transform:scale(1.06,.92)}}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg) scale(1.04,.96)}50%{transform:rotate(5deg) scale(1.04,.96)}}
+@keyframes twirl{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(0)}50%{transform:scaleX(-1)}}
+.pet{transform-origin:50% 100%}.breathe{animation:breathe 3.4s ease-in-out infinite}.sway{animation:sway 3s ease-in-out infinite}.jump{animation:jump .8s ease-out infinite}.wiggle{animation:wiggle .5s ease-in-out infinite}.twirl{animation:twirl .9s linear infinite}
+.stick{filter:drop-shadow(1.500px 0 0 #fff) drop-shadow(-1.500px 0 0 #fff) drop-shadow(0 1.500px 0 #fff) drop-shadow(0 -1.500px 0 #fff) drop-shadow(0 2px 2px rgba(34,52,79,.28))}
+@keyframes peek{0%,100%{transform:translateX(-58px) rotate(9deg)}50%{transform:translateX(-50px) rotate(16deg)}}
+.peek{transform:translateX(-58px) rotate(12deg);animation:peek 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.pet{animation:none}}
+/* window frame */
+#root{height:100%}
+.shell{height:100%;display:flex;flex-direction:column;background:#fdfcf7}
+.bar{-webkit-app-region:drag;position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;background:#eadfce;padding:6px 10px;flex-shrink:0}
+.bar button,.drop{-webkit-app-region:no-drag}
+.menu{position:relative}
+.menu-btn{width:40px;height:40px;border:0;border-radius:12px;background:#fff;padding:0;display:grid;place-items:center}
+.face{display:block;position:relative;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#cfe6f2}.face img{position:absolute;width:49px;left:-9.5px;top:-12.9px}
+.drop{position:absolute;left:0;top:50px;width:236px;box-sizing:border-box;background:#fff;border:1.5px solid #d6c8b1;border-radius:16px;padding:8px;box-shadow:0 8px 20px rgba(34,52,79,.22)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;border:0;border-radius:11px;background:none;padding:0 10px;text-align:left;font:600 15px/1.6 Mali,cursive}
+.nav img{width:26px;height:28px;object-fit:contain}.nav:hover{background:#f4f8fb}.nav[aria-current=page]{background:#ffe8a3}
+.langs{display:flex;gap:4px;margin-top:6px;padding-top:8px;border-top:1.5px dashed #9fb0c3}
+.up-btn{margin-left:auto;margin-right:10px;min-height:32px;border:0;border-radius:16px;background:#ffe27a;color:#22344f;padding:0 14px;font:600 13px/1.6 Mali,cursive}.up-btn:hover{background:#ffd84f}
+.wins{display:flex;gap:2px}.win{width:38px;height:38px;border:0;border-radius:10px;background:none;padding:0;display:grid;place-items:center}.win:hover{background:rgba(255,255,255,.6)}
+.page{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.page>*{flex-shrink:0}
+.linkish{border:0;background:none;padding:4px 0;text-align:left;font:inherit;color:inherit;overflow-wrap:anywhere}.linkish:hover{text-decoration:underline dotted}
+/* desktop windows */
+.clear,.clear body{background:transparent;user-select:none}
+#card{margin:0 10px;border-radius:12px;background:#fdfcf7;border:1.5px solid #d6c8b1}
+.small{zoom:.82;border-radius:12px 12px 0 0;padding:5px 8px}.small .drop{width:252px}
+.cell{height:clamp(64px,8.4vh,84px)}
+@media(max-height:690px){.big-timer{zoom:.85}}
+@media(max-height:600px){.big-timer{zoom:.72}}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}.confetti i{position:absolute;top:0;display:block}
+html[lang=th] h1{line-height:1.75!important}

@@ -1,0 +1,58 @@
+{
+  "name": "wesley-donut-forget",
+  "productName": "Wesley Donut Forget",
+  "version": "1.0.0",
+  "description": "A cosy to-do list with a pomodoro timer and Wesley on your desktop",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "app.wesley.todo",
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "Wesley Donut Forget",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Wesley-Donut-Forget-Setup-${version}.${ext}",
+      "allowElevation": false,
+      "createDesktopShortcut": false,
+      "include": "build/installer.nsh",
+      "uninstallerSidebar": "build/installer/uninstall.bmp"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "nthldnna",
+      "repo": "wesley-donut-forget"
+    }
+  },
+  "devDependencies": {
+    "@fontsource/anuphan": "^6.0.1",
+    "@fontsource/dm-mono": "^6.0.0",
+    "@fontsource/kanit": "^6.0.1",
+    "@fontsource/mali": "^6.0.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "preact": "^11.3.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

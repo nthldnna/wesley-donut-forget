@@ -1,0 +1,110 @@
+<div style="padding: 13.3px 20.7px 0; display: flex; flex-wrap: wrap; gap: 5.9px; align-items: center">
+<sc-for list="{{ cats }}" as="k">
+<button type="button" onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="display: flex; align-items: center; gap: 5.9px; min-height: 32.6px; padding: 0 11.8px 0 8.9px; border: 2px solid {{ k.line }}; border-radius: 16.3px; background: {{ k.bg }}; font-size: 13px; font-family: Mali, cursive; font-weight: 600"><svg viewBox="0 0 256 256" aria-hidden="true" style="width: 17.8px; height: 17.8px; flex-shrink: 0; fill: {{ k.tint }}"><path d="{{ k.path }}"></path></svg>{{ k.name }} <span>{{ k.left }}</span></button>
+</sc-for>
+<sc-if value="{{ notAdding }}"><button type="button" onClick="{{ openCat }}" style="min-height: 32.6px; padding: 0 11.8px; border: 2px dashed #6d86a3; border-radius: 16.3px; background: none; font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ t.newCat }}</button></sc-if>
+<sc-if value="{{ canRemoveCat }}"><button type="button" onClick="{{ removeCat }}" style="min-height: 32.6px; border: 1.5px solid #b3222c; border-radius: 16.3px; background: #ffffff; color: #a3202a; padding: 0 13.3px; font-size: 12px; font-weight: 600">{{ t.removeCat }}</button></sc-if>
+<sc-if value="{{ adding }}"><form onSubmit="{{ saveCat }}" style="flex: 1 1 100%; background: #fff4c9; border-radius: 11.8px; padding: 8.9px; display: flex; flex-wrap: wrap; gap: 7.4px; align-items: center">
+<input aria-label="{{ t.catName }}" placeholder="{{ t.catName }}" value="{{ catDraft }}" onChange="{{ onCatDraft }}" maxLength="24" style="flex: 1 1 133.2px; min-width: 0; min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px">
+<div role="group" aria-label="{{ t.pickIcon }}" style="flex: 1 1 100%; order: 1; display: flex; flex-wrap: wrap; gap: 3px">
+<sc-for list="{{ icons }}" as="i">
+<button type="button" onClick="{{ i.pick }}" aria-pressed="{{ i.on }}" aria-label="{{ i.name }}" style="width: 32.6px; height: 32.6px; border: 0; border-radius: 8.9px; padding: 3.7px; background: {{ i.bg }}"><svg viewBox="0 0 256 256" aria-hidden="true" style="width: 100%; height: 100%; flex-shrink: 0; fill: {{ i.tint }}"><path d="{{ i.path }}"></path></svg></button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 4.4px">
+<button type="submit" style="min-height: 32.6px; border: 0; border-radius: 16.3px; padding: 0 14.8px; background: #b3222c; color: #ffffff">{{ t.save }}</button>
+<button type="button" onClick="{{ closeCat }}" style="min-height: 32.6px; border: 0; border-radius: 16.3px; padding: 0 11.8px; background: #ffffff">{{ t.cancel }}</button>
+</div>
+</form></sc-if>
+</div>
+
+<div style="padding: 13.3px 20.7px 17.8px; display: flex; flex-wrap: wrap; gap: 20.7px; align-items: flex-start">
+<main style="flex: 1 1 384.8px; min-width: 0; display: flex; flex-direction: column; gap: 10.4px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 3px 13.3px">
+<h1 style="margin: 0; font-family: Mali, cursive; font-weight: 700; font-size: 48px; line-height: 1.65; overflow-wrap: anywhere">{{ title }}</h1>
+<svg aria-hidden="true" viewBox="0 0 40 40" width="28.1" height="28.1" style="flex-shrink: 0; transform: rotate(12deg)"><path d="M20 3L25 15L38 16L28 25L31 37L20 30L9 37L12 25L2 16L15 15Z" fill="#ffc53d" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"></path></svg>
+<div style="font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ heading }}<br>{{ progress }}</div>
+</header>
+<form onSubmit="{{ add }}" style="display: flex; flex-direction: column; gap: 5.9px; border: 1.5px dashed #6d86a3; border-radius: 13.3px; padding: 8.9px; background: #ffffff">
+<div style="display: flex; flex-wrap: wrap; gap: 5.9px">
+<input aria-label="{{ t.task }}" placeholder="{{ t.task }}" id="new-task" maxlength="200" value="{{ draft }}" onChange="{{ onDraft }}" style="flex: 1 1 177.6px; min-width: 0; min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px">
+<button type="submit" style="min-height: 32.6px; border: 0; border-radius: 16.3px; background: #b3222c; color: #ffffff; padding: 0 16.3px; font-weight: 600">{{ t.add }}</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4.4px">
+<input aria-label="{{ t.time }}" type="time" value="{{ time }}" onChange="{{ onTime }}" style="min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px">
+<select aria-label="{{ t.repeat }}" value="{{ repeat }}" onChange="{{ onRepeat }}" style="min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px"><option value="none">{{ t.once }}</option><option value="daily">{{ t.daily }}</option><option value="weekdays">{{ t.weekdays }}</option><option value="weekly">{{ t.weekly }}</option><option value="custom">{{ t.custom }}</option></select>
+<div role="group" aria-label="{{ t.cats }}" style="display: flex; flex-wrap: wrap; gap: 3px"><sc-for list="{{ formCats }}" as="f"><button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" aria-label="{{ f.name }}" title="{{ f.name }}" style="width: 32.6px; height: 32.6px; padding: 5.2px; border: 2px solid {{ f.line }}; border-radius: 16.3px; background: {{ f.color }}"><svg viewBox="0 0 256 256" aria-hidden="true" style="width: 100%; height: 100%; flex-shrink: 0; fill: {{ f.tint }}"><path d="{{ f.path }}"></path></svg></button></sc-for></div>
+</div>
+<sc-if value="{{ isCustom }}">
+<div role="group" aria-label="{{ t.custom }}" style="display: flex; flex-wrap: wrap; gap: 4.4px">
+<sc-for list="{{ pickDays }}" as="p">
+<button type="button" onClick="{{ p.flip }}" aria-pressed="{{ p.on }}" style="min-width: 35.5px; min-height: 32.6px; border: 0; border-radius: 10.4px; background: {{ p.bg }}; color: {{ p.fg }}">{{ p.name }}</button>
+</sc-for>
+</div>
+</sc-if>
+</form>
+<sc-for list="{{ groups }}" as="g">
+<section style="background: {{ g.color }}; border-radius: 11.8px; padding: 7.4px 10.4px 4.4px">
+<h2 style="margin: 0; padding-bottom: 4.4px; border-bottom: 1.5px dashed #6d86a3; font-size: 14.4px; display: flex; align-items: center; gap: 5.9px; font-family: Mali, cursive; font-weight: 700"><svg viewBox="0 0 256 256" aria-hidden="true" style="width: 17.8px; height: 17.8px; flex-shrink: 0; fill: {{ g.tint }}"><path d="{{ g.path }}"></path></svg>{{ g.name }}</h2>
+<sc-for list="{{ g.tasks }}" as="k">
+<div style="display: flex; align-items: center; gap: 4.4px; min-height: 35.5px">
+<button type="button" onClick="{{ k.toggle }}" aria-pressed="{{ k.isDone }}" aria-label="{{ k.doneLabel }}" style="width: 32.6px; height: 32.6px; border: 0; background: none; padding: 5.9px; flex-shrink: 0"><svg viewBox="0 0 30 30" width="20.7" height="20.7" aria-hidden="true"><path d="M15 2C21 2 26 11 26 18C26 24.500 21 28 15 28C9 28 4 24.500 4 18C4 11 9 2 15 2Z" fill="{{ k.fill }}" stroke="#22344f" stroke-width="2"></path><path d="M9.500 17.500L13.500 21.500L21 13" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<span style="width: 40px; flex-shrink: 0; font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ k.time }}</span>
+<span style="flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: Mali, cursive; font-weight: 600; font-size: 13.6px"><button type="button" class="linkish" onClick="{{ k.edit }}" aria-label="{{ k.editLabel }}" title="{{ t.edit }}" style="text-decoration: {{ k.line }}">{{ k.title }}</button>
+<sc-if value="{{ k.rep }}"><span style="display: inline-flex; align-items: center; gap: 3px; margin-left: 5.9px; font-size: 12px; font-weight: 500"><svg width="10.4" height="10.4" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8A6 6 0 0 1 12.500 4M14 8A6 6 0 0 1 3.500 12M12.800 1V4.500H9.300M3.200 15V11.500H6.700" fill="none" stroke="#22344f" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ k.rep }}</span></sc-if></span>
+<sc-if value="{{ k.open }}"><button type="button" onClick="{{ k.focus }}" aria-label="{{ k.focusLabel }}" style="min-height: 32.6px; border: 1.5px solid {{ k.focusLine }}; border-radius: 16.3px; padding: 0 10.4px; background: #ffffff; font-size: 12px; font-weight: 600">{{ k.focusText }}</button></sc-if>
+<button type="button" onClick="{{ k.ask }}" aria-label="{{ k.removeLabel }}" style="width: 32.6px; height: 32.6px; flex-shrink: 0; border: 0; background: none; padding: 0"><svg width="10.4" height="10.4" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="#22344f" stroke-width="2.500" stroke-linecap="round"></path></svg></button>
+</div>
+<sc-if value="{{ k.editing }}"><form onSubmit="{{ k.saveEdit }}" style="display: flex; flex-wrap: wrap; gap: 4.4px; padding: 3px 0 7.4px 34px"><input id="edit-title" aria-label="{{ t.task }}" value="{{ k.editTitle }}" maxlength="200" onChange="{{ k.onEditTitle }}" style="min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px; flex: 1 1 148px; min-width: 0"><input aria-label="{{ t.time }}" type="time" value="{{ k.editTime }}" onChange="{{ k.onEditTime }}" style="min-height: 32.6px; box-sizing: border-box; border: 1.5px solid #22344f; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px; "><button type="submit" style="min-height: 32.6px; border: 0; border-radius: 16.3px; background: #b3222c; color: #ffffff; padding: 0 13.3px; font-weight: 600">{{ t.save }}</button><button type="button" onClick="{{ k.edit }}" style="min-height: 32.6px; border: 0; border-radius: 16.3px; background: #ffffff; padding: 0 10.4px">{{ t.cancel }}</button></form></sc-if>
+<sc-if value="{{ k.asking }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4.4px; padding: 2px 3px 7.4px 34px"><span style="margin-right: 3px">{{ t.removeQ }}</span>
+<button type="button" onClick="{{ k.removeOne }}" style="min-height: 32.6px; border: 0; border-radius: 10.4px; padding: 0 10.4px; background: #ffffff; color: #8f2027">{{ k.oneText }}</button>
+<sc-if value="{{ k.rep }}"><button type="button" onClick="{{ k.removeAll }}" style="min-height: 32.6px; border: 0; border-radius: 10.4px; padding: 0 10.4px; background: #ffffff; color: #8f2027">{{ t.everyTime }}</button></sc-if>
+<button type="button" onClick="{{ k.ask }}" style="min-height: 32.6px; border: 0; border-radius: 10.4px; padding: 0 10.4px; background: #eef5fb">{{ t.keep }}</button></div>
+</sc-if>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{ empty }}"><div style="display: flex; align-items: center; gap: 14.8px; padding: 14.8px 5.9px"><img class="stick" src="img/lounge.webp" alt="Wesley" style="height: 125.8px"><div style="font-family: Mali, cursive; font-weight: 600; font-size: 16px; white-space: pre-line">{{ t.nothing }}</div></div></sc-if>
+</main>
+
+<div style="flex: 1 1 399.6px; min-width: 0; display: flex; flex-direction: column; gap: 16.3px">
+<section aria-label="{{ t.calendar }}" style="display: flex; flex-direction: column; gap: 5.9px">
+<div style="display: flex; align-items: center; gap: 4.4px">
+<button type="button" onClick="{{ prevYear }}" aria-label="{{ t.prevYear }}" style="width: 32.6px; height: 32.6px; border: 0; background: none; padding: 0; font-size: 17.6px">&lsaquo;</button><span style="font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ year }}</span><button type="button" onClick="{{ nextYear }}" aria-label="{{ t.nextYear }}" style="width: 32.6px; height: 32.6px; border: 0; background: none; padding: 0; font-size: 17.6px">&rsaquo;</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px"><sc-for list="{{ months }}" as="m"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="flex: 1 0 25.2px; min-height: 32.6px; padding: 0; border: 0; border-radius: 8.9px 8.9px 0 0; background: {{ m.bg }}; font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ m.name }}</button></sc-for></div>
+</div>
+<div style="border: 2px solid #e8c98f; border-radius: 11.8px; overflow: hidden; background: #ffffff">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: 13px; font-family: Mali, cursive; font-weight: 600; background: #fff4d6"><sc-for list="{{ dow }}" as="w"><span style="padding: 4.4px 0">{{ w }}</span></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{ cells }}" as="d"><button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" aria-label="{{ d.label }}" class="cell" style="position: relative; padding: 0; border: 0; border-top: 1px solid #e3dccb; border-right: 1px solid #e3dccb; background: {{ d.bg }}; opacity: {{ d.dim }}">
+<span style="position: absolute; left: 4.4px; top: 3px; font-size: 13px; font-family: Mali, cursive; font-weight: 600; z-index: 1">{{ d.num }}</span>
+<sc-if value="{{ d.pose }}"><img class="stick" src="{{ d.pose }}" alt="" style="position: absolute; right: 3px; top: 3px; width: 26px; height: 30px; object-fit: contain; object-position: right top; transform: {{ d.tilt }}"></sc-if>
+<span style="position: absolute; left: 4px; right: 1px; bottom: 2px; display: flex; flex-wrap: wrap-reverse; gap: 0 3px"><sc-for list="{{ d.chips }}" as="c"><span class="chip" style="display: inline-flex; align-items: center; gap: 1px; height: 16px; font-size: 12px; font-weight: 600; line-height: 16px; color: {{ c.ink }}"><svg viewBox="0 0 256 256" aria-hidden="true" style="width: 13px; height: 13px; opacity: {{ c.fade }}; flex-shrink: 0; fill: {{ c.tint }}"><path d="{{ c.path }}"></path></svg>{{ c.n }}</span></sc-for><sc-if value="{{ d.extra }}"><span style="height: 16px; font-size: 12px; line-height: 16px">{{ d.extra }}</span></sc-if></span>
+</button></sc-for>
+</div></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14.8px; align-items: stretch">
+<aside aria-label="Pomodoro" style="flex: 3 1 251.6px; min-width: 0; border-radius: 11.8px; overflow: hidden; background: #ffffff; box-shadow: 0 3px 10.4px rgba(34,52,79,.2)">
+<div style="padding: 10.4px; display: flex; flex-wrap: wrap; gap: 8.9px; align-items: center">
+<div style="position: relative; width: 96.2px; height: 115.4px; flex-shrink: 0"><svg viewBox="0 0 200 240" width="96.2" height="115.4" aria-hidden="true" style="position: absolute; inset: 0"><path d="M100 8C150 8 190 80 190 140C190 196 150 232 100 232C50 232 10 196 10 140C10 80 50 8 100 8Z" fill="#eaf4fb" stroke="#cfe0ee" stroke-width="11"></path><path d="M100 8C150 8 190 80 190 140C190 196 150 232 100 232C50 232 10 196 10 140C10 80 50 8 100 8Z" fill="none" stroke="{{ ring }}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ dash }}"></path></svg>
+<button type="button" onMouseEnter="{{ poke }}" onClick="{{ poke }}" aria-label="{{ t.pet }}" style="position: absolute; left: {{ px }}; bottom: {{ py }}; width: {{ pw }}; height: {{ ph }}; border: 0; background: none; padding: 0"><img class="pet {{ anim }}" src="{{ pose }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom"></button></div>
+<div style="flex: 1 1 118.4px; min-width: 0; display: flex; flex-direction: column; gap: 5.9px">
+<div style="font-family: Kanit, sans-serif; font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums">{{ clock }}</div>
+<div style="font-family: Mali, cursive; font-weight: 600">{{ focusing }}</div>
+<div style="display: flex; gap: 3px"><sc-for list="{{ modes }}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="flex: 1 1 0; min-width: 0; min-height: 32.6px; border: 0; border-radius: 8.9px; padding: 0 2px; font-size: 12px; line-height: 1.15; background: {{ m.bg }}">{{ m.name }}</button></sc-for></div>
+<button type="button" onClick="{{ startStop }}" style="min-height: 34px; border: 0; border-radius: 17px; font-size: 13.6px; font-weight: 600; background: #b3222c; color: #ffffff">{{ startText }}</button>
+</div>
+<div aria-live="polite" style="flex: 1 1 100%; background: #eaf0f6; border-radius: 11.8px; padding: 5.9px 10.4px; font-family: Mali, cursive; font-weight: 600">{{ say }}</div>
+</div></aside>
+<div style="position: relative; flex: 1 1 111px; min-width: 0; box-sizing: border-box; background: #ffd3da; padding: 22.2px 11.8px 10.4px; box-shadow: 0 3px 7.4px rgba(34,52,79,.16); display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: -7.4px; width: 62.2px; height: 19.2px; margin-left: -31.1px; background: #ffe9a6; transform: rotate(-3deg)"></span>
+<label for="note" style="font-size: 13px; font-family: Mali, cursive; font-weight: 600">{{ t.note }}</label>
+<textarea id="note" value="{{ note }}" onChange="{{ onNote }}" style="flex: 1; width: 100%; box-sizing: border-box; min-height: 81.4px; border: 0; background: none; resize: none; padding: 5.9px 0; font-family: Mali, cursive; font-weight: 700; font-size: 16.8px; line-height: 1.4; color: #a3202a"></textarea>
+<div style="display: flex; align-items: center; gap: 4.4px; font-size: 12px"><img src="img/donut.svg" alt="" style="height: 19px">{{ rounds }}</div>
+<svg aria-hidden="true" viewBox="0 0 60 60" width="40" height="40" style="position: absolute; right: -10.4px; top: -16.3px"><g fill="#f58fa6"><circle cx="30" cy="14" r="11"></circle><circle cx="45" cy="25" r="11"></circle><circle cx="39" cy="43" r="11"></circle><circle cx="21" cy="43" r="11"></circle><circle cx="15" cy="25" r="11"></circle></g><circle cx="30" cy="30" r="11" fill="#ffe27a"></circle><path d="M26 28V29M34 28V29M25 33Q30 38 35 33" fill="none" stroke="#22344f" stroke-width="2" stroke-linecap="round"></path></svg>
+</div>
+</div>
+</div>
+</div>
